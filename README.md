@@ -19,6 +19,17 @@ Automatically rewards ALL optional objectives in Borderlands 2 and The Pre-Seque
 
 [Download](https://github.com/sergioalmela/Sergio-Borderlands-SDK-Mods/releases/latest/download/optional_objectives_reward.sdkmod)
 
+### Even XP
+Every playthrough of The Pre-Sequel levels at Normal Mode's pace: removes Ultimate Vault Hunter Mode's XP cut from enemies and missions, also on Pandora's Box's Borderlands 2 maps.
+
+**Features:**
+- Full XP from enemies and missions in UVHM
+- One XP % slider for all modes
+- Works with Pandora's Box
+- The Pre-Sequel
+
+[Download](https://github.com/sergioalmela/Sergio-Borderlands-SDK-Mods/releases/download/even_xp-v1.0.0/even_xp.sdkmod)
+
 ---
 
 ## Installation

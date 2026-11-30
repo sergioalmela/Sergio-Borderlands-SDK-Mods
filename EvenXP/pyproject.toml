@@ -1,0 +1,20 @@
+[project]
+name = "even_xp"
+version = "1.0.0"
+authors = [{ name = "Sergio Almela" }]
+description = """\
+Every playthrough levels at Normal Mode's pace in The Pre-Sequel.
+Removes Ultimate Vault Hunter Mode's XP cut (x0.3 to x0.66 from enemies and missions), also on Pandora's Box's Borderlands 2 maps.
+One XP % slider scales all XP in every mode.
+"""
+
+[project.urls]
+Repository = "https://github.com/sergioalmela/Sergio-Borderlands-SDK-Mods/tree/main/EvenXP"
+Changelog = "https://github.com/sergioalmela/Sergio-Borderlands-SDK-Mods/blob/main/EvenXP/README.md"
+
+[tool.sdkmod]
+name = "Even XP"
+license = { name = "MIT", url = "https://opensource.org/licenses/MIT" }
+coop_support = "HostOnly"
+download = "https://github.com/sergioalmela/Sergio-Borderlands-SDK-Mods/releases/download/even_xp-v1.0.0/even_xp.sdkmod"
+supported_games = ["TPS"]
