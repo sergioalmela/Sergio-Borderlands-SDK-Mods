@@ -13,8 +13,8 @@ from unrealsdk import logging
 from unrealsdk.hooks import Type
 from unrealsdk.unreal import UObject, WrappedStruct, BoundFunction
 
-__version__: str = "1.3.0"
-__version_info__: tuple[int, ...] = (1, 3, 0)
+__version__: str = "1.3.1"
+__version_info__: tuple[int, ...] = (1, 3, 1)
 
 # AttributeInitializationData fields; the game resolves them as
 # (BaseValueConstant + BaseValueAttribute + InitializationDefinition) * BaseValueScaleConstant
@@ -36,34 +36,34 @@ def on_slider_change(option: SliderOption, new_value: int) -> None:
 # Configuration options
 normal_slider = SliderOption(
     identifier="Normal Mode Reward",
-    value=500,
+    value=50,
     min_value=0,
     max_value=1000,
     step=50,
     is_hidden=False,
-    description="Reward percentage for Normal mode (500 = 500% of base reward)",
+    description="Reward percentage for Normal mode (50 = 50% of base reward)",
     on_change=on_slider_change,
 )
 
 tvhm_slider = SliderOption(
     identifier="TVHM Reward",
-    value=500,
+    value=100,
     min_value=0,
     max_value=1000,
     step=50,
     is_hidden=False,
-    description="Reward percentage for TVHM (500 = 500% of base reward)",
+    description="Reward percentage for TVHM (100 = 100% of base reward)",
     on_change=on_slider_change,
 )
 
 uvhm_slider = SliderOption(
     identifier="UVHM Reward",
-    value=500,
+    value=200,
     min_value=0,
     max_value=1000,
     step=50,
     is_hidden=False,
-    description="Reward percentage for UVHM (500 = 500% of base reward)",
+    description="Reward percentage for UVHM (200 = 200% of base reward)",
     on_change=on_slider_change,
 )
 

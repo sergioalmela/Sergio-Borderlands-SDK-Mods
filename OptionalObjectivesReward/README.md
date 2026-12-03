@@ -21,9 +21,9 @@ Automatically rewards **ALL** optional objectives in Borderlands 2 and The Pre-S
 
 Open the mod options in-game to configure:
 
-- **Normal Mode Reward**: Percentage for Normal mode (default: 500%)
-- **TVHM Reward**: Percentage for TVHM (default: 500%)
-- **UVHM Reward**: Percentage for UVHM (default: 500%)
+- **Normal Mode Reward**: Percentage for Normal mode (default: 50%, up to 1000%)
+- **TVHM Reward**: Percentage for TVHM (default: 100%, up to 1000%)
+- **UVHM Reward**: Percentage for UVHM (default: 200%, up to 1000%)
 
 ## How It Works
 
@@ -45,6 +45,9 @@ If you want to build the .sdkmod file yourself:
 3. The .sdkmod file will be generated
 
 ## Changelog
+
+### Version 1.3.1
+- Default rewards back to 50% / 100% / 200% (Normal / TVHM / UVHM); the sliders still go up to 1000%
 
 ### Version 1.3
 - Fix optional objectives giving no cash: the cash reward is now the mission's own cash reward times the slider
