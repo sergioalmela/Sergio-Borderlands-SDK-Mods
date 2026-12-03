@@ -1,6 +1,6 @@
 [project]
 name = "even_xp"
-version = "1.0.0"
+version = "1.1.0"
 authors = [{ name = "Sergio Almela" }]
 description = """\
 Every playthrough levels at Normal Mode's pace in The Pre-Sequel.
@@ -16,5 +16,5 @@ Changelog = "https://github.com/sergioalmela/Sergio-Borderlands-SDK-Mods/blob/ma
 name = "Even XP"
 license = { name = "MIT", url = "https://opensource.org/licenses/MIT" }
 coop_support = "HostOnly"
-download = "https://github.com/sergioalmela/Sergio-Borderlands-SDK-Mods/releases/download/even_xp-v1.0.0/even_xp.sdkmod"
+download = "https://github.com/sergioalmela/Sergio-Borderlands-SDK-Mods/releases/download/even_xp-v1.1.0/even_xp.sdkmod"
 supported_games = ["TPS"]

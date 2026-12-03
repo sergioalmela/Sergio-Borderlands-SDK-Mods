@@ -24,20 +24,27 @@ the same XP for an enemy or mission at your level, and adds one slider to make l
 ## Configuration
 
 - **XP %**: all XP in every mode. 100% = the game's normal amount (default). 150% levels 50% faster.
+  Missions show the XP you will really get, in the mission log and when you accept and turn them in.
 
 ## How It Works
 
 UVHM's XP cut lives in the `XPGainedFromCombatMultiplier` and `XPGainedFromQuestsMultiplier` fields of
 `MainGameRefs.Balance.BalanceMod_PT3`, one row per game stage (50, 61, 73). The mod sets them to 1.0 and checks them
 once a second, so it wins over mods that rewrite them when a map loads (Pandora's Box copies Borderlands 2's table in
-on Pandora's maps). The XP % slider scales `WillowPlayerController.ExpEarn`, which every XP gain goes through.
+on Pandora's maps).
+
+The XP % slider is applied in two places. Mission XP is written on each mission's own reward
+(`Reward` and `AlternativeReward` → `ExperienceRewardPercentage`), so the game's menus show the real amount. All other
+XP (enemies) is scaled in `WillowPlayerController.ExpEarn`, which every XP gain goes through. Mission awards
+(`EES_PlotMissionAward` and `EES_SideMissionAward`) are left alone there, so they are never scaled twice.
 
 The base XP of an enemy is already almost the same in every mode (10 in Normal, 11 in TVHM and UVHM, from
 `GD_Balance_Experience.Formulas.Init_EnemyExperience_PerPlaythrough`), so no other change is needed.
 
 ## Compatibility
 
-- **The Pre-Sequel**: ✅ Tested in game (UVHM cut removed on Pre-Sequel and Borderlands 2 maps; 1 XP at x2 gives 2)
+- **The Pre-Sequel**: ✅ Tested in game (UVHM cut removed on Pre-Sequel and Borderlands 2 maps; mission rewards follow
+  the slider; 1 enemy XP at x2 gives 2)
 - **Pandora's Box**: ✅ Compatible
 - **Exp Adjuster**: works alongside, but both scale XP, so leave one of them at its defaults
 - **Borderlands 2**: not supported (its UVHM table has a different name)
@@ -53,6 +60,11 @@ python build.py
 creates `even_xp.sdkmod` in this folder.
 
 ## Changelog
+
+### Version 1.1.0
+- Missions show the XP you will really get: the XP % slider is now written on each mission's reward instead of being
+  applied when the XP arrives
+- Turning the mod off also restores the missions' own XP
 
 ### Version 1.0.0 (Initial Release)
 - Removes Ultimate Vault Hunter Mode's XP cut from enemies and missions

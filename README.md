@@ -28,7 +28,7 @@ Every playthrough of The Pre-Sequel levels at Normal Mode's pace: removes Ultima
 - Works with Pandora's Box
 - The Pre-Sequel
 
-[Download](https://github.com/sergioalmela/Sergio-Borderlands-SDK-Mods/releases/download/even_xp-v1.0.0/even_xp.sdkmod)
+[Download](https://github.com/sergioalmela/Sergio-Borderlands-SDK-Mods/releases/download/even_xp-v1.1.0/even_xp.sdkmod)
 
 ---
 
