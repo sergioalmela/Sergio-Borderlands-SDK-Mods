@@ -46,6 +46,10 @@ If you want to build the .sdkmod file yourself:
 
 ## Changelog
 
+### Version 1.3
+- Fix optional objectives giving no cash: the cash reward is now the mission's own cash reward times the slider
+- Disabling the mod now restores the game's original optional rewards instead of setting them all to 0
+
 ### Version 1.2
 - Sliders now go up to 1000% in steps of 50
 - All playthroughs default to 500%

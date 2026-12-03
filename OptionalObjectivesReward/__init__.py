@@ -4,6 +4,7 @@ Automatically rewards ALL optional objectives in Borderlands 2 and The Pre-Seque
 Rewards scale with playthrough difficulty (Normal/TVHM/UVHM)
 """
 
+from collections.abc import Iterator
 from typing import Any
 
 import unrealsdk
@@ -12,8 +13,16 @@ from unrealsdk import logging
 from unrealsdk.hooks import Type
 from unrealsdk.unreal import UObject, WrappedStruct, BoundFunction
 
-__version__: str = "1.2.0"
-__version_info__: tuple[int, ...] = (1, 2, 0)
+__version__: str = "1.3.0"
+__version_info__: tuple[int, ...] = (1, 3, 0)
+
+# AttributeInitializationData fields; the game resolves them as
+# (BaseValueConstant + BaseValueAttribute + InitializationDefinition) * BaseValueScaleConstant
+REWARD_FIELDS = ("BaseValueConstant", "BaseValueAttribute", "InitializationDefinition", "BaseValueScaleConstant")
+
+# The game's own rewards for each optional objective, saved before the mod first changes them,
+# so disabling the mod can put them back. Keyed by the reward object's path name.
+original_rewards: dict[str, dict[str, tuple]] = {}
 
 
 def on_slider_change(option: SliderOption, new_value: int) -> None:
@@ -75,18 +84,18 @@ def get_playthrough() -> int:
     return 0
 
 
-def set_objective_rewards(cash_scale: float, xp_scale: float) -> None:
-    """
-    Set rewards for all optional objectives.
+def read_reward(reward: WrappedStruct) -> tuple:
+    return tuple(getattr(reward, field) for field in REWARD_FIELDS)
 
-    Args:
-        cash_scale: Cash reward multiplier
-        xp_scale: XP reward percentage value
-    """
-    all_missions = list(unrealsdk.find_all("MissionDefinition"))
-    count = 0
 
-    for mission in all_missions:
+def write_reward(reward: WrappedStruct, values: tuple) -> None:
+    for field, value in zip(REWARD_FIELDS, values):
+        setattr(reward, field, value)
+
+
+def optional_rewards() -> Iterator[tuple[UObject, UObject]]:
+    """Yield (mission, rewards object) for every optional objective in the game."""
+    for mission in list(unrealsdk.find_all("MissionDefinition")):
         if not mission:
             continue
 
@@ -107,24 +116,66 @@ def set_objective_rewards(cash_scale: float, xp_scale: float) -> None:
                         rewards = None
 
                     if rewards:
-                        # Set the credit reward
-                        if hasattr(rewards, "OptionalCreditRewardMultiplier"):
-                            rewards.OptionalCreditRewardMultiplier.BaseValueAttribute = None
-                            rewards.OptionalCreditRewardMultiplier.BaseValueConstant = 0.0
-                            rewards.OptionalCreditRewardMultiplier.BaseValueScaleConstant = cash_scale
-
-                        # Set XP reward with proper scaling (percentage of base mission XP)
-                        if hasattr(rewards, "OptionalExperienceRewardPercentage"):
-                            rewards.OptionalExperienceRewardPercentage.BaseValueAttribute = None
-                            rewards.OptionalExperienceRewardPercentage.BaseValueConstant = xp_scale / 2000.0
-                            rewards.OptionalExperienceRewardPercentage.BaseValueScaleConstant = 1.0
-
-                        count += 1
+                        yield mission, rewards
         except Exception as e:
             logging.error(f"[Optional Objectives] Error processing mission: {e}")
             continue
 
+
+def set_objective_rewards(cash_scale: float, xp_scale: float) -> None:
+    """
+    Set rewards for all optional objectives.
+
+    Args:
+        cash_scale: Cash reward multiplier, applied to the mission's own cash reward
+        xp_scale: XP reward percentage value
+    """
+    count = 0
+
+    for mission, rewards in optional_rewards():
+        try:
+            saved = original_rewards.setdefault(rewards._path_name(), {})
+
+            # Cash: the mission's own cash reward times the slider. Copying the whole reward keeps
+            # its cash tier, so the slider has something to multiply.
+            if hasattr(rewards, "OptionalCreditRewardMultiplier") and hasattr(mission, "Reward"):
+                saved.setdefault("cash", read_reward(rewards.OptionalCreditRewardMultiplier))
+                constant, attribute, init, scale = read_reward(mission.Reward.CreditRewardMultiplier)
+                write_reward(rewards.OptionalCreditRewardMultiplier, (constant, attribute, init, scale * cash_scale))
+
+            # Set XP reward with proper scaling (percentage of base mission XP)
+            if hasattr(rewards, "OptionalExperienceRewardPercentage"):
+                saved.setdefault("xp", read_reward(rewards.OptionalExperienceRewardPercentage))
+                write_reward(rewards.OptionalExperienceRewardPercentage, (xp_scale / 2000.0, None, None, 1.0))
+
+            count += 1
+        except Exception as e:
+            logging.error(f"[Optional Objectives] Error setting rewards: {e}")
+            continue
+
     logging.info(f"[Optional Objectives] Modified {count} optional objectives")
+
+
+def restore_objective_rewards() -> None:
+    """Put back the game's own rewards on every optional objective the mod changed."""
+    count = 0
+
+    for _mission, rewards in optional_rewards():
+        try:
+            saved = original_rewards.get(rewards._path_name())
+            if not saved:
+                continue
+            if "cash" in saved:
+                write_reward(rewards.OptionalCreditRewardMultiplier, saved["cash"])
+            if "xp" in saved:
+                write_reward(rewards.OptionalExperienceRewardPercentage, saved["xp"])
+            count += 1
+        except Exception as e:
+            logging.error(f"[Optional Objectives] Error restoring rewards: {e}")
+            continue
+
+    original_rewards.clear()
+    logging.info(f"[Optional Objectives] Restored the game's rewards on {count} optional objectives")
 
 
 def apply_rewards() -> None:
@@ -165,9 +216,9 @@ def on_enable() -> None:
 
 
 def on_disable() -> None:
-    """Called when the mod is disabled - reset all rewards to 0."""
-    logging.info("[Optional Objectives] Mod disabled, resetting rewards to 0")
-    set_objective_rewards(0.0, 0.0)
+    """Called when the mod is disabled - put the game's own rewards back."""
+    logging.info("[Optional Objectives] Mod disabled, restoring the game's rewards")
+    restore_objective_rewards()
 
 
 @hook("WillowGame.WillowPlayerController:WillowClientDisableLoadingMovie")
